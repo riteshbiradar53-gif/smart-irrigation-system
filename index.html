@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Irrigation System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Smart Irrigation System</h1>
+    <p>Water-saving irrigation using soil moisture simulation</p>
+  </header>
+
+  <main>
+
+    <section class="card">
+      <h2>Soil Moisture</h2>
+      <p>Current Soil Moisture:</p>
+      <div id="moistureValue" class="big-value">50%</div>
+
+      <input type="range" id="moistureSlider" min="0" max="100" value="50">
+
+      <div class="test-buttons">
+        <button id="dryBtn">Dry Soil Test</button>
+        <button id="wetBtn">Wet Soil Test</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Moisture Threshold</h2>
+      <p>Set minimum required moisture:</p>
+      <div id="thresholdValue" class="big-value">40%</div>
+
+      <input type="range" id="thresholdSlider" min="0" max="100" value="40">
+    </section>
+
+    <section class="card">
+      <h2>Irrigation Control</h2>
+
+      <div class="mode-buttons">
+        <button id="autoBtn" class="active">Automatic Mode</button>
+        <button id="manualBtn">Manual Mode</button>
+      </div>
+
+      <div id="pumpStatus" class="pump off">PUMP OFF</div>
+
+      <button id="pumpToggle" class="hidden">Turn Pump ON</button>
+
+      <p id="statusMessage">System is in automatic mode.</p>
+    </section>
+
+    <section class="card">
+      <h2>Activity History</h2>
+      <ul id="historyList">
+        <li>No activity yet.</li>
+      </ul>
+      <button id="clearHistory">Clear History</button>
+    </section>
+
+  </main>
+
+  <section class="how-it-works">
+    <h2>How the System Works</h2>
+    <p>
+      In a real smart irrigation system, a soil moisture sensor measures water
+      present in the soil. If moisture is below the selected threshold, the
+      system turns the water pump ON. When the soil becomes sufficiently wet,
+      the pump turns OFF.
+    </p>
+    <p>
+      This website simulates the same logic using a moisture slider. It helps
+      demonstrate how automatic irrigation can reduce unnecessary watering.
+    </p>
+  </section>
+
+  <footer>
+    <p>Smart Irrigation System | Community Project using Innovation and Design Thinking</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
