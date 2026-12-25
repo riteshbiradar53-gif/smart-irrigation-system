@@ -1,84 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Irrigation System</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Irrigation System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef7ee;color:#173b22;padding:16px}
+main{max-width:520px;margin:auto}
+h1,h2{margin:0 0 10px}h2{font-size:1.1rem}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0001}
+button,select{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #2e7d32;background:#fff;color:#1b5e20;margin:4px 2px;cursor:pointer}
+button.active{background:#2e7d32;color:#fff}
+input[type=range]{width:100%}
+.big{font-size:2rem;font-weight:bold}
+svg{display:block;margin:auto;width:170px}
+.leaf,#stem,#soil,#flower{transition:all .8s}
+.tank{height:110px;width:80px;border:3px solid #1565c0;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+#water{width:100%;background:#42a5f5;transition:height .5s}
+.alert{color:#c62828;font-weight:bold}
+canvas{width:100%;border:1px solid #ddd;border-radius:8px}
+ul{max-height:150px;overflow:auto;padding-left:18px}
+</style>
 </head>
 <body>
+<main>
+<h1>🌱 Smart Irrigation System</h1>
+<p>Water-saving irrigation using soil moisture simulation</p>
 
-  <header>
-    <h1>Smart Irrigation System</h1>
-    <p>Water-saving irrigation using soil moisture simulation</p>
-  </header>
+<div class="card">
+  <svg viewBox="0 0 200 200" aria-label="Plant">
+    <path id="stem" d="M100 150 Q100 100 100 55" stroke="#2e7d32" stroke-width="7" fill="none"/>
+    <ellipse class="leaf" id="l1" cx="72" cy="105" rx="30" ry="13" fill="#43a047"/>
+    <ellipse class="leaf" id="l2" cx="128" cy="85" rx="30" ry="13" fill="#43a047"/>
+    <circle id="flower" cx="100" cy="50" r="16" fill="#ffb300"/>
+    <path d="M55 148 H145 L132 195 H68 Z" fill="#bf6b45"/>
+    <rect id="soil" x="58" y="145" width="84" height="11" fill="#6d4c41"/>
+  </svg>
+  <h2>Soil Moisture</h2>
+  <div class="big" id="mText">50%</div>
+  <input type="range" id="moist" min="0" max="100" value="50">
+  <button id="dry">Dry Soil Test</button>
+  <button id="wet">Wet Soil Test</button>
+</div>
 
-  <main>
+<div class="card">
+  <h2>🌾 Fasal chunein</h2>
+  <select id="crop">
+    <option value="40">Gehu</option>
+    <option value="50">Tamatar</option>
+    <option value="70">Dhaan</option>
+  </select>
+  <p>Threshold: <b id="tText">40%</b></p>
+  <input type="range" id="th" min="10" max="80" value="40">
+</div>
 
-    <section class="card">
-      <h2>Soil Moisture</h2>
-      <p>Current Soil Moisture:</p>
-      <div id="moistureValue" class="big-value">50%</div>
+<div class="card">
+  <h2>Irrigation Control</h2>
+  <button id="auto" class="active">Automatic Mode</button>
+  <button id="manual">Manual Mode</button>
+  <button id="rain">🌧️ Rain Mode: OFF</button>
+  <p class="big" id="pText">PUMP OFF</p>
+  <button id="pump" disabled>Turn Pump ON</button>
+  <p id="status"></p>
+</div>
 
-      <input type="range" id="moistureSlider" min="0" max="100" value="50">
+<div class="card">
+  <h2>🚰 Water Tank</h2>
+  <div class="tank"><div id="water"></div></div>
+  <p id="tankText"></p>
+  <button id="refill">Tank bharein</button>
+</div>
 
-      <div class="test-buttons">
-        <button id="dryBtn">Dry Soil Test</button>
-        <button id="wetBtn">Wet Soil Test</button>
-      </div>
-    </section>
+<div class="card">
+  <h2>💦 Paani bacha (andaza)</h2>
+  <div class="big" id="saved">0.00 L</div>
+  <small>Simulation: timer wale system (har 30 sec mein 10 sec pump) se tulna</small>
+</div>
 
-    <section class="card">
-      <h2>Moisture Threshold</h2>
-      <p>Set minimum required moisture:</p>
-      <div id="thresholdValue" class="big-value">40%</div>
+<div class="card">
+  <h2>📈 Live Moisture Graph</h2>
+  <canvas id="graph" width="480" height="180"></canvas>
+  <small>Hari line: moisture, laal line: threshold</small>
+</div>
 
-      <input type="range" id="thresholdSlider" min="0" max="100" value="40">
-    </section>
+<div class="card">
+  <h2>Activity History</h2>
+  <ul id="log"></ul>
+  <button id="clear">Clear History</button>
+</div>
 
-    <section class="card">
-      <h2>Irrigation Control</h2>
+<div class="card">
+  <h2>How the System Works</h2>
+  <p>Real system mein soil moisture sensor mitti ki nami naapta hai. Nami threshold se kam ho to pump ON hota hai, aur mitti kaafi geeli hone par OFF. Yeh website usi logic ka simulation hai.</p>
+</div>
+<p><small>Smart Irrigation System | Community Project using Innovation and Design Thinking</small></p>
+</main>
 
-      <div class="mode-buttons">
-        <button id="autoBtn" class="active">Automatic Mode</button>
-        <button id="manualBtn">Manual Mode</button>
-      </div>
+<script>
+const $ = id => document.getElementById(id);
+let m = 50, tank = 100, pumpOn = false, auto = true, rain = false;
+let used = 0, timerUsed = 0, sec = 0, data = [50];
 
-      <div id="pumpStatus" class="pump off">PUMP OFF</div>
+function log(text){
+  const li = document.createElement("li");
+  li.textContent = new Date().toLocaleTimeString() + " - " + text;
+  $("log").prepend(li);
+}
 
-      <button id="pumpToggle" class="hidden">Turn Pump ON</button>
+function setPump(on){
+  if (on && (tank <= 0 || rain)) on = false;
+  if (on !== pumpOn){ pumpOn = on; log(on ? "Pump ON" : "Pump OFF"); }
+}
 
-      <p id="statusMessage">System is in automatic mode.</p>
-    </section>
+function control(){
+  const t = +$("th").value;
+  if (rain || tank <= 0) setPump(false);
+  else if (auto){
+    if (m < t) setPump(true);
+    else if (m >= Math.min(t + 20, 100)) setPump(false);
+  }
+}
 
-    <section class="card">
-      <h2>Activity History</h2>
-      <ul id="historyList">
-        <li>No activity yet.</li>
-      </ul>
-      <button id="clearHistory">Clear History</button>
-    </section>
+function render(){
+  const t = +$("th").value, dry = m < t;
+  $("mText").textContent = Math.round(m) + "%";
+  $("moist").value = Math.round(m);
+  $("tText").textContent = t + "%";
+  $("pText").textContent = pumpOn ? "PUMP ON 💧" : "PUMP OFF";
+  $("pump").textContent = pumpOn ? "Turn Pump OFF" : "Turn Pump ON";
+  $("pump").disabled = auto || rain || tank <= 0;
+  $("status").textContent = rain ? "Baarish ho rahi hai, pump band hai."
+    : auto ? "System is in automatic mode." : "System is in manual mode.";
 
-  </main>
+  // plant: sookhne par murjhata hai
+  const color = dry ? "#a1887f" : "#43a047";
+  $("stem").setAttribute("d", dry ? "M100 150 Q95 95 130 80" : "M100 150 Q100 100 100 55");
+  $("l1").setAttribute("fill", color);
+  $("l2").setAttribute("fill", color);
+  $("l1").style.transform = dry ? "translateY(25px)" : "none";
+  $("l2").style.transform = dry ? "translateY(35px)" : "none";
+  $("flower").style.transform = dry ? "translate(30px,30px)" : "none";
+  $("soil").setAttribute("fill", dry ? "#bcaaa4" : "#5d4037");
 
-  <section class="how-it-works">
-    <h2>How the System Works</h2>
-    <p>
-      In a real smart irrigation system, a soil moisture sensor measures water
-      present in the soil. If moisture is below the selected threshold, the
-      system turns the water pump ON. When the soil becomes sufficiently wet,
-      the pump turns OFF.
-    </p>
-    <p>
-      This website simulates the same logic using a moisture slider. It helps
-      demonstrate how automatic irrigation can reduce unnecessary watering.
-    </p>
-  </section>
+  $("water").style.height = tank + "%";
+  $("tankText").textContent = tank <= 0 ? "⚠️ Tank khali hai! Paani bharein."
+    : tank < 20 ? "⚠️ Paani kam hai: " + Math.round(tank) + "%"
+    : "Tank level: " + Math.round(tank) + "%";
+  $("tankText").className = tank < 20 ? "alert" : "";
+  $("saved").textContent = Math.max(0, timerUsed - used).toFixed(2) + " L";
+  draw(t);
+}
 
-  <footer>
-    <p>Smart Irrigation System | Community Project using Innovation and Design Thinking</p>
-  </footer>
+function draw(t){
+  const c = $("graph").getContext("2d");
+  c.clearRect(0, 0, 480, 180);
+  const y = v => 175 - v * 1.7;
+  c.lineWidth = 3;
+  c.strokeStyle = "#e53935";
+  c.beginPath(); c.moveTo(0, y(t)); c.lineTo(480, y(t)); c.stroke();
+  c.strokeStyle = "#2e7d32";
+  c.beginPath();
+  data.forEach((v, i) => i ? c.lineTo(i * 8, y(v)) : c.moveTo(0, y(v)));
+  c.stroke();
+}
 
-  <script src="script.js"></script>
+function update(){ control(); render(); }
+
+setInterval(() => {
+  sec++;
+  if (pumpOn){
+    m += 3; tank = Math.max(0, tank - 2); used += 0.05;
+    if (tank === 0) log("Tank khali ho gaya");
+  } else m += rain ? 2 : -0.7;
+  if (sec % 30 < 10) timerUsed += 0.05;
+  m = Math.min(100, Math.max(0, m));
+  data.push(m);
+  if (data.length > 61) data.shift();
+  update();
+}, 1000);
+
+$("moist").oninput = e => { m = +e.target.value; update(); };
+$("dry").onclick = () => { m = 20; log("Dry soil test"); update(); };
+$("wet").onclick = () => { m = 85; log("Wet soil test"); update(); };
+$("th").oninput = update;
+$("crop").onchange = e => {
+  $("th").value = e.target.value;
+  log("Fasal: " + e.target.selectedOptions[0].text);
+  update();
+};
+function mode(a){
+  auto = a;
+  $("auto").classList.toggle("active", a);
+  $("manual").classList.toggle("active", !a);
+  log(a ? "Automatic mode" : "Manual mode");
+  update();
+}
+$("auto").onclick = () => mode(true);
+$("manual").onclick = () => mode(false);
+$("pump").onclick = () => { setPump(!pumpOn); render(); };
+$("rain").onclick = () => {
+  rain = !rain;
+  $("rain").textContent = "🌧️ Rain Mode: " + (rain ? "ON" : "OFF");
+  $("rain").classList.toggle("active", rain);
+  log(rain ? "Baarish shuru" : "Baarish band");
+  update();
+};
+$("refill").onclick = () => { tank = 100; log("Tank bhar diya"); update(); };
+$("clear").onclick = () => $("log").innerHTML = "";
+update();
+</script>
 </body>
 </html>
